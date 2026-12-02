@@ -216,7 +216,11 @@ public sealed class HttpClockingService : IClockingService
             savedAction == ClockAction.Out ? result.HoursWorked : null,
             result.ImagePath ?? relative,
             photo.AbsolutePath,
-            IsExtra: result.IsExtra);
+            IsExtra: result.IsExtra,
+            ExtraHint: string.IsNullOrWhiteSpace(result.ExtraHint) ? null : result.ExtraHint.Trim(),
+            RolledOverReferenceDate: string.IsNullOrWhiteSpace(result.RolledOverReferenceDate)
+                ? null
+                : result.RolledOverReferenceDate.Trim());
 
         try
         {
@@ -250,7 +254,9 @@ public sealed class HttpClockingService : IClockingService
 
     /// <summary>
     /// Offline punch: stored on this device and reported to the screen as saved. The sync worker sends
-    /// it with the same id and the original tap time, so the punch card shows when they actually tapped.
+    /// it with the same id, the original tap time and <c>captured_offline = true</c>. The API honours the tap
+    /// time (corrected by the device clock skew) only for those offline punches; a live punch is always saved
+    /// at the server's own time.
     /// </summary>
     private async Task<ClockEvent> QueueAsync(
         StaffBadge staff,

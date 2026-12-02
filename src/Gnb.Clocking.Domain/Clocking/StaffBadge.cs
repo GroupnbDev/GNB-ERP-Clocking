@@ -19,7 +19,11 @@ public sealed record StaffBadge(
     string RfidNumber,
     bool ShiftFinished = false,
     DateTimeOffset? FinishedClockIn = null,
-    DateTimeOffset? FinishedClockOut = null)
+    DateTimeOffset? FinishedClockOut = null,
+    /// <summary>Server decision for the next tap: clock_in, clock_out, extra_in or extra_out. Null offline or from an older server.</summary>
+    string? NextAction = null,
+    /// <summary>When the open (or just-finished) shift's window ends. Null from an older server.</summary>
+    DateTimeOffset? WindowClosesAt = null)
 {
     public string FullName => $"{FirstName} {LastName}".Trim();
 

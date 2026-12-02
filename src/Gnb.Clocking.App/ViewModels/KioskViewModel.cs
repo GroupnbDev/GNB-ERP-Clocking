@@ -96,6 +96,7 @@ public sealed class KioskViewModel : INotifyPropertyChanged
     private string _offlineCaption = string.Empty;
     private bool _hasOfflineWork;
     private bool _successSavedHere;
+    private string _successNote = string.Empty;
 
     public KioskViewModel(
         IStaffBadgeDirectory directory,
@@ -213,6 +214,18 @@ public sealed class KioskViewModel : INotifyPropertyChanged
     public string OfflineCaption { get => _offlineCaption; private set => SetProperty(ref _offlineCaption, value); }
     public bool HasOfflineWork { get => _hasOfflineWork; private set => SetProperty(ref _hasOfflineWork, value); }
     /// <summary>This punch is on the device only — the success screen says so rather than implying it synced.</summary>
+    /// <summary>Server info under a saved punch: an earlier shift left without a clock-out, or an extra-time hint.</summary>
+    public string SuccessNote
+    {
+        get => _successNote;
+        private set
+        {
+            if (SetProperty(ref _successNote, value))
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasSuccessNote)));
+        }
+    }
+
+    public bool HasSuccessNote => _successNote.Length > 0;
     public bool SuccessSavedHere { get => _successSavedHere; private set => SetProperty(ref _successSavedHere, value); }
 
     public void Start()
@@ -542,6 +555,7 @@ public sealed class KioskViewModel : INotifyPropertyChanged
             : !savedIn && clockEvent.HoursWorked is double hours
                 ? $"{clockEvent.UserName} · {hours:0.##}h on shift"
                 : $"{clockEvent.UserName} · {clockEvent.Assignment}";
+        SuccessNote = KioskActionText.Note(clockEvent);
         SuccessPhoto = photo.AbsolutePath;
         HasSuccessPhoto = true;
 
@@ -557,6 +571,7 @@ public sealed class KioskViewModel : INotifyPropertyChanged
         _returnTicket++;
         _badge = null;
         UnknownMessage = string.Empty;
+        SuccessNote = string.Empty;
         SuccessPhoto = string.Empty;
         HasSuccessPhoto = false;
         Phase = KioskPhase.Idle;
@@ -579,7 +594,9 @@ public sealed class KioskViewModel : INotifyPropertyChanged
             : badge.ShiftFinished
                 ? "Today's times stay. The next tap starts extra time."
                 : "Ready to start a shift";
-        ActionTitle = IsOnShift ? "Clock out" : badge.ShiftFinished ? "Extra time" : "Clock in";
+        // Online the server names the next action; offline (or an older server) the kiosk works it out.
+        ActionTitle = KioskActionText.ActionTitle(badge.NextAction)
+            ?? (IsOnShift ? "Clock out" : badge.ShiftFinished ? "Extra time" : "Clock in");
     }
 
     private async Task ReturnToIdleAsync(int ticket, TimeSpan delay, KioskPhase phase)

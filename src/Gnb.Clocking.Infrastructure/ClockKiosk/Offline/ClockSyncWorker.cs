@@ -102,8 +102,9 @@ public sealed class ClockSyncWorker
     /// <summary>Refreshes the roster and measures how far the device clock is from the server's.</summary>
     public async Task RefreshRosterAsync(CancellationToken cancellationToken = default)
     {
+        var sentAt = DateTimeOffset.UtcNow;
         RosterResponse roster = await _api.GetRosterAsync(cancellationToken).ConfigureAwait(false);
-        var before = DateTimeOffset.UtcNow;
+        var receivedAt = DateTimeOffset.UtcNow;
         List<RosterEntry> entries = (roster.Users ?? new List<RosterUser>())
             .Select(c => new RosterEntry
             {
@@ -122,7 +123,9 @@ public sealed class ClockSyncWorker
 
         await _store.ReplaceRosterAsync(entries, DateTimeOffset.Now).ConfigureAwait(false);
 
-        var skew = (int)Math.Round((before - roster.ServerTime).TotalSeconds);
+        // server_time was read somewhere between send and receive; the midpoint cancels the round trip.
+        DateTimeOffset midpoint = sentAt + (receivedAt - sentAt) / 2;
+        var skew = (int)Math.Round((midpoint - roster.ServerTime).TotalSeconds);
         await _store.SetSettingAsync(OfflineClockStore.ClockSkewKey, skew.ToString()).ConfigureAwait(false);
     }
 

@@ -302,6 +302,9 @@
                                        HorizontalTextAlignment="Center" Margin="0,-6,0,-4" />
                                 <Label Text="{Binding SuccessDetail}" FontSize="16" TextColor="{DynamicResource Muted}"
                                        HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding SuccessNote}" IsVisible="{Binding HasSuccessNote}" FontSize="14"
+                                       TextColor="{DynamicResource Muted}" HorizontalTextAlignment="Center"
+                                       MaximumWidthRequest="520" Margin="0,8,0,0" />
                                 <Border IsVisible="{Binding SuccessSavedHere}" Padding="12,6" Margin="0,8,0,0"
                                         StrokeThickness="1" StrokeShape="RoundRectangle 14"
                                         BackgroundColor="{DynamicResource WarningSoft}" Stroke="{DynamicResource WarningBorder}"

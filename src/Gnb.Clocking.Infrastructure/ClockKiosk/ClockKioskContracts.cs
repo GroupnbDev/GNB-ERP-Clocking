@@ -22,7 +22,11 @@ internal sealed record BadgeResponse(
     [property: JsonPropertyName("punch_card_id")] int? PunchCardId,
     [property: JsonPropertyName("shift_finished")] bool ShiftFinished = false,
     [property: JsonPropertyName("finished_clock_in")] DateTimeOffset? FinishedClockIn = null,
-    [property: JsonPropertyName("finished_clock_out")] DateTimeOffset? FinishedClockOut = null);
+    [property: JsonPropertyName("finished_clock_out")] DateTimeOffset? FinishedClockOut = null,
+    // Added by the shift-rollover API. Older servers omit both, so they stay null.
+    // next_action: "clock_in" | "clock_out" | "extra_in" | "extra_out".
+    [property: JsonPropertyName("next_action")] string? NextAction = null,
+    [property: JsonPropertyName("window_closes_at")] DateTimeOffset? WindowClosesAt = null);
 
 internal sealed record PhotoUploadResponse(
     [property: JsonPropertyName("relative_path")] string? RelativePath,
@@ -63,7 +67,11 @@ internal sealed record ClockActionResponse(
     [property: JsonPropertyName("demand_name")] string? DemandName,
     [property: JsonPropertyName("image_path")] string? ImagePath,
     // What the server actually recorded, which is not always what the kiosk asked for.
-    [property: JsonPropertyName("is_extra")] bool IsExtra = false);
+    [property: JsonPropertyName("is_extra")] bool IsExtra = false,
+    // Added by the shift-rollover API; null from an older server.
+    [property: JsonPropertyName("extra_hint")] string? ExtraHint = null,
+    [property: JsonPropertyName("rolled_over_record_id")] int? RolledOverRecordId = null,
+    [property: JsonPropertyName("rolled_over_reference_date")] string? RolledOverReferenceDate = null);
 
 internal sealed record SessionsResponse(
     [property: JsonPropertyName("events")] List<SessionEvent>? Events,
